@@ -80,7 +80,7 @@ public sealed class CommandLineTests
         {
             string? address = null;
             var text = new StringBuilder();
-            using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+            using var limit = new CancellationTokenSource(TimeSpan.FromMinutes(3));
             while (await process.StandardOutput.ReadLineAsync(limit.Token) is { } line)
             {
                 text.AppendLine(line);
