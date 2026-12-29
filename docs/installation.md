@@ -94,11 +94,11 @@ Printers at other sites or at the USB port of another computer need the Setzerei
 The image `ghcr.io/ict-baden/setzerei` is based on Ubuntu 24.04 and exists for amd64 and arm64. The server runs without root (user 1654) and needs no writable file system besides its volume and `/tmp`.
 
 ```bash
-docker run -d --name setzerei -p 127.0.0.1:9320:9320 -v setzerei:/var/lib/ictbaden/setzerei ghcr.io/ict-baden/setzerei:0.9
+docker run -d --name setzerei -p 127.0.0.1:9320:9320 -v setzerei:/var/lib/ictbaden/setzerei ghcr.io/ict-baden/setzerei:1.0
 docker logs setzerei        # shows the setup code
 ```
 
-`0.9.0` is one version, `0.9` the newest correction of it, `latest` the newest version. To build it yourself, from the root of the repository with the submodule checked out: `docker build -f packaging/Dockerfile -t setzerei .`
+`1.0.0` is one version, `1.0` the newest correction of it, `latest` the newest version. To build it yourself, from the root of the repository with the submodule checked out: `docker build -f packaging/Dockerfile -t setzerei .`
 
 [`packaging/compose.yaml`](../packaging/compose.yaml) is an example with PostgreSQL. It needs only this one file:
 

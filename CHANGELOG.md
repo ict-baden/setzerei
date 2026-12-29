@@ -4,6 +4,15 @@ All notable changes to Setzerei are documented here. Format: [Keep a Changelog](
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-29
+
+Setzerei 1.0. The functions are those of 0.9.0, and an update from 0.9.0 needs no changes to configuration, data or programs that use the API.
+
+- The container image is now also available under the tag `1.0`. If you run the tag `0.9`, change it to `1.0` to receive further corrections.
+- The demo videos have background music.
+
+What was tested how is listed in [Limitations](docs/limitations.md).
+
 ## [0.9.0] - 2026-12-29
 
 The first public version of Setzerei, the label print server for [Plakette](https://github.com/ict-baden/plakette): one place for all labels of a company, and one server that prints them. It runs on your own server, on Windows, Linux or in a container, with SQLite or PostgreSQL.
@@ -46,5 +55,6 @@ The first public version of Setzerei, the label print server for [Plakette](http
 
 What is missing or different than you might expect is listed in [Limitations](docs/limitations.md).
 
-[Unreleased]: https://github.com/ict-baden/setzerei/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/ict-baden/setzerei/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/ict-baden/setzerei/compare/v0.9.0...v1.0.0
 [0.9.0]: https://github.com/ict-baden/setzerei/releases/tag/v0.9.0

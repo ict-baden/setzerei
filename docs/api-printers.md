@@ -114,7 +114,7 @@ A computer belongs to at most one printer group and is visible with `see` on it.
 ```json
 { "id", "name": "Packplatz Nord", "description": null, "site": { "id", "name" }|null, "group": { "id", "name" }|null,
   "state": "pending"|"connected"|"disconnected"|"updateRequired"|"blocked", "since": "…", "seenAt": "…",
-  "machine": "PACK-NORD-01", "system": "Microsoft Windows 10.0.26100", "address": "192.0.2.10", "agentVersion": "0.9.0",
+  "machine": "PACK-NORD-01", "system": "Microsoft Windows 10.0.26100", "address": "192.0.2.10", "agentVersion": "1.0.0",
   "printers": 2, "printersDown": 0, "waitingJobs": 0, "newQueues": 1, "canManage": true, "canAddPrinters": true, "createdAt", "version": 3 }
 ```
 

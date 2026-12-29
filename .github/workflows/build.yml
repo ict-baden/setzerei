@@ -249,7 +249,7 @@ jobs:
         env:
           SETZEREI_DB_PASSWORD: setzerei-ci
         run: docker compose -f packaging/compose.yaml config --quiet
-      # Nur mit Architektur im Namen; 0.9.0 und latest zeigen erst darauf, wenn alles andere auch grün ist
+      # Nur mit Architektur im Namen; 1.0.0 und latest zeigen erst darauf, wenn alles andere auch grün ist
       - name: Ablegen
         if: github.ref_type == 'tag'
         env:
