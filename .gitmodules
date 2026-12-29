@@ -1,0 +1,3 @@
+[submodule "external/plakette"]
+	path = external/plakette
+	url = https://github.com/ict-baden/plakette

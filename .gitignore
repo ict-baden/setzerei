@@ -1,0 +1,16 @@
+bin/
+obj/
+/publish/
+*.user
+.vs/
+.DS_Store
+TestResults/
+node_modules/
+/data/
+*.db
+*.db-wal
+*.db-shm
+einrichtungscode.txt
+schluessel
+.playwright*/
+.env

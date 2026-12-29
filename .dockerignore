@@ -1,0 +1,17 @@
+# Nur was der Bau braucht; .git bleibt draußen (Stand kommt über REVISION)
+.git
+**/.git
+**/bin
+**/obj
+**/node_modules
+**/publish
+**/TestResults
+.github
+.vs
+data
+docs
+tests
+tools
+external/plakette/docs
+external/plakette/tests
+packaging

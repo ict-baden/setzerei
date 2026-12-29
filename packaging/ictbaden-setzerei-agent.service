@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: MIT
+# systemd-Einheit für Pakete; Programm in /opt/ictbaden/setzerei-agent, Daten in /var/lib/ictbaden/setzerei-agent.
+# „setzerei-agent service install“ schreibt dieselbe Einheit mit dem Pfad des Programms als setzerei-agent.service. Nur eine von beiden benutzen.
+# Einrichten: docs/agent.md. Vorher „setzerei-agent connect“ ausführen.
+[Unit]
+Description=Setzerei Agent – Drucker dieses Computers für die Setzerei
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=notify
+ExecStart=/opt/ictbaden/setzerei-agent/setzerei-agent run --data /var/lib/ictbaden/setzerei-agent
+DynamicUser=yes
+StateDirectory=ictbaden/setzerei-agent
+StateDirectoryMode=0700
+Environment=DOTNET_BUNDLE_EXTRACT_BASE_DIR=%C/setzerei-agent
+CacheDirectory=setzerei-agent
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+RestrictSUIDSGID=yes
+LockPersonality=yes
+
+[Install]
+WantedBy=multi-user.target

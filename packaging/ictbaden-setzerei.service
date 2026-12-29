@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: MIT
+# systemd-Einheit für Pakete; Programm in /opt/ictbaden/setzerei, Daten in /var/lib/ictbaden/setzerei.
+# „setzerei service install“ schreibt dieselbe Einheit mit dem Pfad des Programms als setzerei.service. Nur eine von beiden benutzen.
+# Einrichten: docs/installation.md. Eigene Werte (z. B. SETZEREI_URLS) mit „systemctl edit ictbaden-setzerei“ ergänzen.
+[Unit]
+Description=Setzerei – Label-Print-Server: Vorlagen, Drucker, Druck-API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=notify
+ExecStart=/opt/ictbaden/setzerei/setzerei --data /var/lib/ictbaden/setzerei
+DynamicUser=yes
+StateDirectory=ictbaden/setzerei
+StateDirectoryMode=0700
+Environment=DOTNET_BUNDLE_EXTRACT_BASE_DIR=%C/setzerei
+CacheDirectory=setzerei
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+RestrictSUIDSGID=yes
+LockPersonality=yes
+
+[Install]
+WantedBy=multi-user.target

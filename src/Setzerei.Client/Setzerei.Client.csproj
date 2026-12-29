@@ -1,0 +1,21 @@
+<!-- SPDX-License-Identifier: MIT -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Zugriff eines Programms auf die Setzerei. Ohne weitere Bibliotheken, damit es sich überall einbauen lässt; noch nicht
+       veröffentlicht. Plakette enthält eine Kopie (README.md in diesem Ordner). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Setzerei.Client</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <IsTrimmable>false</IsTrimmable>
+    <PackageId>Setzerei.Client</PackageId>
+    <Description>Client for the label print server Setzerei: sign-in of a device, library with revisions and check-out, approval, printers, printing, previews and changes since a position.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <Authors>ICT Baden GmbH</Authors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" Visible="false" />
+  </ItemGroup>
+</Project>

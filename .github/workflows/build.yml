@@ -1,0 +1,323 @@
+# SPDX-License-Identifier: MIT
+name: Build
+
+# Pushs auf main und Pull Requests: Servertests und Browsertests unter Linux. Reine Doku startet nichts.
+# Tags v* und „Run workflow“: dazu gleichzeitig die Tests unter Windows, die Pakete und der Container für beide Architekturen.
+# Erst wenn bei einem Tag alles grün ist, legt der letzte Job das Abbild unter seiner Version ab und veröffentlicht den Release.
+# Kein Schritt spricht einen Drucker an, die Tests benutzen Simulatoren auf 127.0.0.1.
+on:
+  push:
+    branches: [main]
+    tags: ['v*'] # Pfadfilter gelten für Tags nicht
+    paths: ['**', '!**.md', '!LICENSE', '!.github/ISSUE_TEMPLATE/**', 'docs/error-codes.md'] # diese Liste vergleichen die Tests
+  pull_request:
+    paths: ['**', '!**.md', '!LICENSE', '!.github/ISSUE_TEMPLATE/**', 'docs/error-codes.md'] # diese Liste vergleichen die Tests
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Ein neuer Push bricht den alten Lauf desselben Zweigs ab, Tags laufen immer zu Ende
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  test:
+    name: Linux – Servertests ${{ matrix.part }}
+    # Zwei Hälften zugleich; was neu dazukommt, läuft von selbst in der zweiten
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { part: 1, filter: "FullyQualifiedName~Tests.Automation.|FullyQualifiedName~Tests.Printing.|FullyQualifiedName~Tests.Approval." }
+          - { part: 2, filter: "FullyQualifiedName!~Tests.Automation.&FullyQualifiedName!~Tests.Printing.&FullyQualifiedName!~Tests.Approval." }
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: setzerei
+          POSTGRES_PASSWORD: setzerei-ci
+          # Sortierung nach ICU wie auf üblichen Servern, siehe tools/dev/postgres.ps1
+          POSTGRES_INITDB_ARGS: --locale-provider=icu --icu-locale=und
+        ports: ['127.0.0.1:5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U setzerei" --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      # Früh merken, was sonst erst den fertigen Release aufhält
+      - name: Tag, Version und CHANGELOG passen zusammen
+        if: github.ref_type == 'tag'
+        env:
+          TAG: ${{ github.ref_name }}
+        run: python3 .github/scripts/release-notes.py "$TAG" > /dev/null
+      - name: Oberfläche prüfen
+        run: node --test "tests/ui/*.test.mjs"
+      - name: Bauen
+        run: dotnet build Setzerei.slnx -c Release
+      - name: Mehr Verbindungen für die parallelen Tests
+        env:
+          PGPASSWORD: setzerei-ci
+        run: |
+          psql -h 127.0.0.1 -U setzerei -d setzerei -c "ALTER SYSTEM SET max_connections = 400"
+          docker restart "${{ job.services.postgres.id }}"
+          timeout 60 sh -c 'until pg_isready -h 127.0.0.1 -U setzerei; do sleep 1; done'
+      - name: Servertests (SQLite und PostgreSQL)
+        timeout-minutes: 75
+        env:
+          FILTER: ${{ matrix.filter }}
+          SETZEREI_TEST_POSTGRES: Host=127.0.0.1;Port=5432;Username=setzerei;Password=setzerei-ci;Database=setzerei
+        run: dotnet test Setzerei.slnx -c Release --no-build --filter "$FILTER"
+
+  browser:
+    name: Linux – Browsertests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: tests/e2e/package-lock.json
+      - name: Bauen
+        run: dotnet build Setzerei.slnx -c Release
+      - name: Browsertests gegen den echten Server
+        timeout-minutes: 45
+        working-directory: tests/e2e
+        env:
+          SETZEREI_E2E: required
+          SETZEREI_E2E_SHOTS: ${{ runner.temp }}/shots
+        run: |
+          npm ci --ignore-scripts
+          node --test "*.test.mjs"
+      - name: Bilder der Browsertests
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browsertests
+          path: ${{ runner.temp }}/shots
+          if-no-files-found: ignore
+          retention-days: 3
+
+  windows:
+    name: Windows – Tests und win-x64
+    if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
+    runs-on: windows-latest
+    timeout-minutes: 100
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - name: Bauen
+        run: dotnet build Setzerei.slnx -c Release
+      - name: Servertests (SQLite)
+        timeout-minutes: 60
+        run: dotnet test Setzerei.slnx -c Release --no-build
+      - name: Veröffentlichen
+        run: dotnet publish src/Setzerei -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o publish/win-x64
+      - name: Kurzprüfung
+        run: packaging/smoke.sh publish/win-x64/setzerei.exe
+      - name: Agent veröffentlichen
+        run: dotnet publish src/Setzerei.Agent -c Release -f net10.0-windows10.0.19041.0 -r win-x64 --self-contained -p:PublishSingleFile=true -o publish/agent-win-x64
+      # Das fertige Paket meldet sich an einem echten Server an und druckt auf einen Simulator
+      - name: Agent prüfen
+        env:
+          SETZEREI_TEST_AGENT: publish/agent-win-x64/setzerei-agent.exe
+        run: dotnet test tests/Setzerei.Tests -c Release --no-build --filter "FullyQualifiedName~AgentProgramTests"
+      - name: Packen
+        run: |
+          (cd publish/win-x64 && 7z a -tzip ../setzerei-win-x64.zip .)
+          (cd publish/agent-win-x64 && 7z a -tzip ../setzerei-agent-win-x64.zip .)
+      # Hier statt unter Linux: Der Agent für Windows lässt sich nur hier bauen, die Linux-Pakete dagegen überall
+      - name: Stückliste (SBOM)
+        run: packaging/sbom.sh publish/setzerei-sbom.cdx.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: setzerei-win-x64
+          path: |
+            publish/setzerei-*win-x64.zip
+            publish/setzerei-sbom.cdx.json
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 14
+
+  linux:
+    name: Linux – Pakete x64 und arm64
+    if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - name: Veröffentlichen und packen
+        run: |
+          for arch in x64 arm64; do
+            dir=publish/linux-$arch/setzerei
+            dotnet publish src/Setzerei -c Release -r "linux-$arch" --self-contained -p:PublishSingleFile=true -o "$dir"
+            cp packaging/ictbaden-setzerei.service "$dir/"
+            chmod 755 "$dir/setzerei"
+            tar -C "publish/linux-$arch" --owner=0 --group=0 -czf "publish/setzerei-linux-$arch.tar.gz" setzerei
+            agent=publish/linux-$arch/setzerei-agent
+            dotnet publish src/Setzerei.Agent -c Release -f net10.0 -r "linux-$arch" --self-contained -p:PublishSingleFile=true -o "$agent"
+            cp packaging/ictbaden-setzerei-agent.service "$agent/"
+            chmod 755 "$agent/setzerei-agent"
+            tar -C "publish/linux-$arch" --owner=0 --group=0 -czf "publish/setzerei-agent-linux-$arch.tar.gz" setzerei-agent
+          done
+      - name: Kurzprüfung (x64) und systemd-Einheiten
+        run: |
+          packaging/smoke.sh publish/linux-x64/setzerei/setzerei
+          sudo install -D publish/linux-x64/setzerei/setzerei /opt/ictbaden/setzerei/setzerei
+          sudo install -D publish/linux-x64/setzerei-agent/setzerei-agent /opt/ictbaden/setzerei-agent/setzerei-agent
+          systemd-analyze verify packaging/ictbaden-setzerei.service packaging/ictbaden-setzerei-agent.service
+      # Das fertige Paket meldet sich an einem echten Server an und druckt auf einen Simulator
+      - name: Agent prüfen (x64)
+        env:
+          SETZEREI_TEST_AGENT: publish/linux-x64/setzerei-agent/setzerei-agent
+        run: dotnet test tests/Setzerei.Tests -c Release --filter "FullyQualifiedName~AgentProgramTests"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: setzerei-linux
+          path: publish/setzerei-*linux-*.tar.gz
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 14
+
+  # Jede Architektur wird auf einem eigenen Rechner gebaut und dort auch gestartet
+  container:
+    name: Container (${{ matrix.arch }})
+    if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
+    strategy:
+      matrix:
+        include:
+          - { arch: amd64, runner: ubuntu-24.04 }
+          - { arch: arm64, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write # Abbild ablegen, nur bei Tags
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+          persist-credentials: false
+      - name: Bauen
+        run: docker build -f packaging/Dockerfile --build-arg "REVISION=$GITHUB_SHA" -t setzerei .
+      # Mit denselben Einschränkungen wie in packaging/compose.yaml
+      - name: Kurzprüfung
+        run: |
+          docker run -d --name setzerei --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:9320:9320 setzerei
+          packaging/smoke.sh --url http://127.0.0.1:9320 || { docker logs setzerei; exit 1; }
+          test "$(docker exec setzerei id -u)" = 1654
+          timeout 90 sh -c 'until [ "$(docker inspect -f "{{.State.Health.Status}}" setzerei)" = healthy ]; do sleep 2; done'
+          docker rm -f setzerei
+      - name: Beispiel für compose prüfen
+        env:
+          SETZEREI_DB_PASSWORD: setzerei-ci
+        run: docker compose -f packaging/compose.yaml config --quiet
+      # Nur mit Architektur im Namen; 0.9.0 und latest zeigen erst darauf, wenn alles andere auch grün ist
+      - name: Ablegen
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE: ghcr.io/${{ github.repository }}:${{ github.ref_name }}-${{ matrix.arch }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker tag setzerei "$IMAGE"
+          docker push "$IMAGE"
+
+  release:
+    name: Release
+    if: github.ref_type == 'tag'
+    needs: [test, browser, windows, linux, container]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write # Release anlegen
+      packages: write # Abbild unter seiner Version ablegen
+      id-token: write # Herkunftsnachweis: Signatur über Sigstore
+      attestations: write # Herkunftsnachweis im Repository speichern
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.ref_name }}
+      IMAGE: ghcr.io/${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: packages
+          pattern: setzerei-*
+          merge-multiple: true
+      - name: Text und Prüfsummen
+        run: |
+          python3 .github/scripts/release-notes.py "$TAG" > notes.md
+          cd packages
+          sha256sum setzerei-* | tee SHA256SUMS.txt
+          test "$(wc -l < SHA256SUMS.txt)" = 7
+      # Vorabversionen (v1.1.0-rc1) bekommen nur ihre eigene Nummer
+      - name: Abbild für beide Architekturen
+        id: image
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          version=${TAG#v}
+          tags=(-t "$IMAGE:$version")
+          case "$version" in *-*) ;; *) tags+=(-t "$IMAGE:${version%.*}" -t "$IMAGE:latest") ;; esac
+          docker buildx imagetools create "${tags[@]}" "$IMAGE:$TAG-amd64" "$IMAGE:$TAG-arm64"
+          echo "digest=$(docker buildx imagetools inspect "$IMAGE:$version" --format '{{.Manifest.Digest}}')" >> "$GITHUB_OUTPUT"
+      # Solange das Repository nicht öffentlich ist, gibt es Attestierungen nur mit GitHub Enterprise
+      - name: Sichtbarkeit
+        id: repo
+        run: echo "public=$(gh api "repos/$GH_REPO" --jq '.visibility == "public"')" >> "$GITHUB_OUTPUT"
+      - name: Herkunftsnachweis der Pakete
+        if: steps.repo.outputs.public == 'true'
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-checksums: packages/SHA256SUMS.txt
+      - name: Herkunftsnachweis des Abbilds
+        if: steps.repo.outputs.public == 'true'
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.image.outputs.digest }}
+      - name: Release veröffentlichen
+        run: |
+          kind=--latest
+          case "$TAG" in *-*) kind=--prerelease ;; esac
+          gh release create "$TAG" --verify-tag "$kind" --title "Setzerei ${TAG#v}" --notes-file notes.md packages/*

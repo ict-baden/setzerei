@@ -1,0 +1,46 @@
+<!-- SPDX-License-Identifier: MIT -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Logik ohne ASP.NET: Daten, Module, Druckweg. Das Bedienen über HTTP und Befehlszeile liegt in src/Setzerei. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Setzerei.Core</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Setzerei.Devices\Setzerei.Devices.csproj" />
+    <ProjectReference Include="..\..\external\plakette\src\Plakette.Core\Plakette.Core.csproj" />
+    <!-- bringt die nativen Skia- und HarfBuzz-Bibliotheken für Linux und die CUPS-Anbindung mit -->
+    <ProjectReference Include="..\..\external\plakette\src\Plakette.Platform.Linux\Plakette.Platform.Linux.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Dapper" Version="2.1.100" />
+    <PackageReference Include="MailKit" Version="5.2.0" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.16" />
+    <PackageReference Include="Npgsql" Version="10.0.4" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.16" />
+  </ItemGroup>
+
+  <!-- Plakette führt seine Version nur im Programm, nicht in der Core-Bibliothek -->
+  <Target Name="PlaketteVersion" BeforeTargets="GetAssemblyAttributes">
+    <XmlPeek XmlInputPath="..\..\external\plakette\src\Plakette\Plakette.csproj" Query="/Project/PropertyGroup/Version/text()">
+      <Output TaskParameter="Result" PropertyName="PlaketteVersion" />
+    </XmlPeek>
+    <ItemGroup>
+      <AssemblyMetadata Include="PlaketteVersion" Value="$(PlaketteVersion)" />
+    </ItemGroup>
+  </Target>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Security\common-passwords.txt" LogicalName="common-passwords.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- public ist, was andere Module benutzen; Dienste eines Moduls sind internal und nur für seine Endpunkte sichtbar -->
+    <InternalsVisibleTo Include="setzerei" />
+    <InternalsVisibleTo Include="Setzerei.Tests" />
+  </ItemGroup>
+</Project>

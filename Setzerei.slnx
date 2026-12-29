@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Setzerei.Agent/Setzerei.Agent.csproj" />
+    <Project Path="src/Setzerei.Client/Setzerei.Client.csproj" />
+    <Project Path="src/Setzerei.Core/Setzerei.Core.csproj" />
+    <Project Path="src/Setzerei.Devices/Setzerei.Devices.csproj" />
+    <Project Path="src/Setzerei/Setzerei.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Setzerei.Tests/Setzerei.Tests.csproj" />
+  </Folder>
+  <Folder Name="/external/">
+    <Project Path="external/plakette/src/Plakette.Core/Plakette.Core.csproj" />
+    <Project Path="external/plakette/src/Plakette.Platform.Linux/Plakette.Platform.Linux.csproj" />
+    <Project Path="external/plakette/src/Plakette.Platform.Windows/Plakette.Platform.Windows.csproj" />
+  </Folder>
+</Solution>

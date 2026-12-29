@@ -1,0 +1,50 @@
+# Changelog
+
+All notable changes to Setzerei are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions: [SemVer](https://semver.org/).
+
+## [Unreleased]
+
+## [0.9.0] - 2026-12-29
+
+The first public version of Setzerei, the label print server for [Plakette](https://github.com/ict-baden/plakette): one place for all labels of a company, and one server that prints them. It runs on your own server, on Windows, Linux or in a container, with SQLite or PostgreSQL.
+
+### Templates
+
+- **Library** with folders, rights and numbered versions. Files are checked out and in, old versions can be compared as an image and as a list of changes, and restored.
+- **Approval** with workflows you can draw yourself: steps, four-eyes rule, signatures, planned release and withdrawal. Where a workflow applies, only the approved version is printed, whatever way is used.
+- **Works with Plakette 1.8.0 or later:** open, check out, check in and print templates of the server directly in Plakette, or start it with *Open in Plakette* in the browser. Older versions and other programs use the [network drive](docs/network-drive.md).
+- **Search** for texts, barcodes, variables, fonts and sizes of labels, and a report on all templates.
+
+### Printing
+
+- **In the browser** with live preview, checked values and printers whose loaded media fit. Labels can be saved as a PDF as well.
+- **Queues** for every printer: hold, resume, move, redirect, pools. If a transfer breaks, a person decides; nothing is printed twice by itself.
+- **Printers** over network, TLS, LPR and CUPS, with state, search in the network and test label. The [Setzerei Agent](docs/agent.md) reaches USB and Windows printers and other sites; it connects outwards only.
+- **Web apps** for operators, put together without code: fields, lookups in databases, scanning, large controls. Shared stations are used with a short code or badge.
+- **Automations** print without pressing a button, from folders, HTTP, TCP, database tables, schedules and mailboxes, and reply to the other system.
+- **Shared counters** never give a number twice. [Data connections](docs/data-connections.md) read SQL Server, PostgreSQL, MySQL, ODBC, SQLite, CSV and Excel.
+
+### For your own programs
+
+- [Print API](docs/print-api.md): send values, get printed labels, with a key against double printing, several records per request and waiting for the result. Requests in the form of the Plakette API work unchanged.
+- `POST /print/png` and `POST /print/pdf` return the labels as images or as a PDF instead of printing them.
+- A complete API with an OpenAPI description for everything the browser can do.
+
+### Records
+
+- **History** of every job with values, person, printer and result; reprint byte for byte or made anew.
+- **Reports** by template, printer, person or site with export, and **alerts** by mail or webhook.
+- **Audit log** with a chain that shows changed and removed entries. Retention periods for everything, and recording of persons and values can be switched off.
+
+### Operation
+
+- Sign-in with own accounts, Active Directory, LDAP, Microsoft Entra ID or OpenID Connect; roles with rights per folder and printer group.
+- Servers for development, test and production, with synchronisation of approved templates between them; import of existing labels, printers and variables from Plakette.
+- Daily backup, health checks, Prometheus metrics, HTTPS, Windows service and systemd.
+- Templates are treated as hostile input: they cannot reach files, databases or networks nobody has approved.
+- Interface in English, German, Spanish, French and Chinese, light and dark. Demo with made-up data and simulated printers: `setzerei --demo`.
+
+What is missing or different than you might expect is listed in [Limitations](docs/limitations.md).
+
+[Unreleased]: https://github.com/ict-baden/setzerei/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/ict-baden/setzerei/releases/tag/v0.9.0

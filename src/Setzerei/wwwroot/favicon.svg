@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 32 32">
+  <!-- App-Icon der Setzerei nach marke/app-icon-vorlage.svg: Raster 32×32, Fläche 28×28 ab (2,2), Eckenradius 7,
+       Verlauf von oben nach unten #7486A6 → #1F2A40 (Druckerschwärze), weißes Symbol „Setzkasten“: ein Kasten mit
+       ungleichen Fächern, in einem liegt eine Letter. Strichstärke 2,2, runde Enden, drei Formen.
+       docs/assets/logo.svg und src/Setzerei/wwwroot/favicon.svg sind gleich; appIcon() in ui/icons.js zeichnet dasselbe. -->
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7486A6"/>
+      <stop offset="1" stop-color="#1F2A40"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="28" height="28" rx="7" fill="url(#g)"/>
+  <g fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="7" y="8.5" width="18" height="15" rx="2.4"/>
+    <path d="M13.2 8.5v15M13.2 14h11.8"/>
+  </g>
+  <rect x="16.6" y="17" width="5" height="3.6" rx="0.9" fill="#fff"/>
+</svg>
