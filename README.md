@@ -269,7 +269,7 @@ Setzerei is published by **ICT Baden GmbH** – free and open source software un
 | Security | [SECURITY.md](SECURITY.md) |
 | Third-party licences | [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt) |
 
-<sub>ZPL, EPL, CPCL, TSPL, DPL, SBPL and the names of manufacturers and products are trademarks of their owners; they are used only to describe compatibility. Setzerei is an independent program and is not affiliated with any printer manufacturer.</sub>
+<sub>ZPL, EPL, CPCL, TSPL, DPL, SBPL and the names of manufacturers and products are trademarks of their owners; they are used only to describe compatibility. Setzerei is an independent program and is not affiliated with any printer manufacturer. Music in the demo videos: “Corporate Explainer Video” by alex-morgan, under the Pixabay Content License, not the MIT licence.</sub>
 
 <br>
 
