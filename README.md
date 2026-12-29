@@ -35,12 +35,9 @@
   <sub>library with versions and check-out &nbsp;·&nbsp; approval with signatures &nbsp;·&nbsp; print queues &nbsp;·&nbsp; web apps for operators &nbsp;·&nbsp; print API with PNG and PDF &nbsp;·&nbsp; automations &nbsp;·&nbsp; history and reports &nbsp;·&nbsp; Active Directory, Entra ID, OpenID Connect</sub>
 </p>
 
-> [!NOTE]
-> **Deutsch:** Setzerei ist der Label-Print-Server zu [Plakette](https://github.com/ict-baden/plakette): zentrale Vorlagenablage mit Versionen und Freigabe, Drucker und Warteschlangen, Drucken im Browser, Web-Anwendungen für Bediener, Druck-API, Automatiken, Verlauf und Auswertung. Läuft auf dem eigenen Server unter Windows, Linux oder im Container, mit SQLite oder PostgreSQL. Download unter [Releases](https://github.com/ict-baden/setzerei/releases/latest), zum Ausprobieren `setzerei --demo`. Die Oberfläche gibt es auf Deutsch, Englisch, Spanisch, Französisch und Chinesisch; diese Doku ist Englisch. [Demovideo auf Deutsch](docs/assets/setzerei-demo-de.mp4).
-
 <p align="center">
   <a href="docs/assets/setzerei-demo-en.mp4"><img src="docs/assets/demo-preview.webp" alt="Short preview of the demo video: Setzerei in the browser, from the template to the printed label" width="800"></a><br>
-  <sub><a href="docs/assets/setzerei-demo-en.mp4"><b>Watch the demo video</b></a> &nbsp;·&nbsp; <a href="docs/assets/setzerei-demo-de.mp4">auf Deutsch</a></sub>
+  <sub><a href="docs/assets/setzerei-demo-en.mp4"><b>Watch the demo video</b></a> &nbsp;·&nbsp; <a href="docs/assets/setzerei-demo-de.mp4">German version</a></sub>
 </p>
 
 ## What Setzerei does
@@ -213,12 +210,12 @@ Data in, label out. Create a key under *Users → API access*, then:
 # print two labels
 curl "https://labels.example.com/api/v1/print/jobs" \
   -H "Authorization: Bearer $SETZEREI_KEY" -H "Content-Type: application/json" -H "Idempotency-Key: delivery-4711-1" \
-  -d '{ "template": "Versand/Paketaufkleber", "printer": "Versand 1", "quantity": 2, "values": { "Sendung": "340012345678" } }'
+  -d '{ "template": "Shipping/Parcel label", "printer": "Shipping 1", "quantity": 2, "values": { "Tracking number": "340012345678" } }'
 
 # or fetch the label as an image, without a printer
 curl "https://labels.example.com/api/v1/print/png" -o label.png \
   -H "Authorization: Bearer $SETZEREI_KEY" -H "Content-Type: application/json" \
-  -d '{ "template": "Versand/Paketaufkleber", "values": { "Sendung": "340012345678" } }'
+  -d '{ "template": "Shipping/Parcel label", "values": { "Tracking number": "340012345678" } }'
 ```
 
 `/print/pdf` takes the same body and answers with a PDF. The `Idempotency-Key` makes sure that a repeated request does not print twice. Programs that already print through the API of Plakette can keep their format. Everything else, with examples for PowerShell and C#: [Print API](docs/print-api.md).
