@@ -1,39 +1,31 @@
-# Mitmachen / Contributing
+# Contributing
 
-Danke für Ihr Interesse! Thank you for your interest!
+Thank you for your interest!
 
-## Vor größeren Änderungen / Before larger changes
+## Before larger changes
 
-Bitte erst ein Issue anlegen und den Plan kurz beschreiben. So vermeiden wir doppelte Arbeit.
-Please open an issue first and describe your plan.
+Please open an issue first and describe your plan in a few words. This avoids doing work twice.
 
-## Pull Requests
+## Pull requests
 
-- Ein Thema pro Pull Request, mit Tests.
-- `dotnet build Setzerei.slnx -c Release` ohne Fehler und ohne neue Warnungen, `dotnet test Setzerei.slnx -c Release` und `node --test tests/ui/*.test.mjs` grün.
-  Build without errors or new warnings, tests green.
-- Keine Texte fest im Code: neue Texte in alle fünf Sprachdateien (en, de, es, fr, zh-Hans).
-  No hard-coded texts: new texts in all five language files.
-- Jede neue `.cs`-, `.js`- und `.css`-Datei beginnt mit `SPDX-License-Identifier: MIT` als Kommentar.
-  Every new source file starts with its SPDX licence header.
-- Commit-Nachrichten auf Deutsch; `CHANGELOG.md` und die Doku auf Englisch (Abschnitt *Unreleased*).
-  Commit messages in German; changelog and documentation in English.
-- Kein Test darf einen echten Drucker ansprechen. / No test may reach a real printer.
-- Keine neuen Abhängigkeiten ohne Rücksprache. Nur freizügige Lizenzen (MIT, BSD, Apache-2.0, ISC), keine GPL/AGPL.
-- Keine Passwörter, internen Hostnamen oder Kundendaten in Code, Tests oder Screenshots.
-- Clean Room: Code nur aus eigener Arbeit und öffentlicher Herstellerdokumentation der Druckersprachen (Programmierhandbücher, Datenblätter) sowie offenen Spezifikationen – kein Code, keine Texte, Symbole oder Bilder aus fremden Etikettenprogrammen; jede Angabe zu einer Druckersprache nennt ihre Quelle im Kommentar.
-  Clean room: only your own work and the public manufacturer documentation of the printer languages (programming manuals, data sheets) and open specifications – no code, texts, icons or images from other label software; every statement about a printer language names its source in a comment.
+- One topic per pull request, with tests.
+- `dotnet build Setzerei.slnx -c Release` without errors or new warnings, `dotnet test Setzerei.slnx -c Release` and `node --test tests/ui/*.test.mjs` green.
+- No hard-coded texts: new texts go into all five language files (en, de, es, fr, zh-Hans).
+- Every new `.cs`, `.js` and `.css` file starts with `SPDX-License-Identifier: MIT` in a comment.
+- Commit messages in German; `CHANGELOG.md` (section *Unreleased*) and the documentation in English.
+- No test may reach a real printer.
+- No new dependencies without asking first. Permissive licences only (MIT, BSD, Apache-2.0, ISC), no GPL or AGPL.
+- No passwords, internal host names or customer data in code, tests or screenshots.
+- Clean room: only your own work, the public manufacturer documentation of the printer languages (programming manuals, data sheets) and open specifications. No code, texts, icons or images from other label software. Every statement about a printer language names its source in a comment.
 
 ## Developer Certificate of Origin (DCO)
 
-Mit jedem Commit bestätigen Sie, dass Sie den Beitrag unter der Lizenz dieses Projekts (MIT) einbringen dürfen ([developercertificate.org](https://developercertificate.org/)). Dafür jeden Commit mit `-s` erstellen:
-
-By contributing you certify the [DCO](https://developercertificate.org/). Sign off every commit:
+With every commit you certify that you may contribute your work under the licence of this project (MIT), see [developercertificate.org](https://developercertificate.org/). Sign off every commit with `-s`:
 
 ```
 git commit -s -m "Fehler beim Lesen leerer Dateien behoben"
 ```
 
-Das fügt `Signed-off-by: Name <E-Mail>` hinzu.
+This adds `Signed-off-by: Name <email>`.
 
-Mehr zu Aufbau, Tests und Sprachdateien / more on structure, tests and languages: [docs/development.md](docs/development.md).
+More on structure, tests and languages: [docs/development.md](docs/development.md).

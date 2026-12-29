@@ -210,12 +210,12 @@ Data in, label out. Create a key under *Users → API access*, then:
 # print two labels
 curl "https://labels.example.com/api/v1/print/jobs" \
   -H "Authorization: Bearer $SETZEREI_KEY" -H "Content-Type: application/json" -H "Idempotency-Key: delivery-4711-1" \
-  -d '{ "template": "Shipping/Parcel label", "printer": "Shipping 1", "quantity": 2, "values": { "Tracking number": "340012345678" } }'
+  -d '{ "template": "Shipping/Parcel label", "printer": "Shipping 1", "quantity": 2, "values": { "Shipment": "340012345678" } }'
 
 # or fetch the label as an image, without a printer
 curl "https://labels.example.com/api/v1/print/png" -o label.png \
   -H "Authorization: Bearer $SETZEREI_KEY" -H "Content-Type: application/json" \
-  -d '{ "template": "Shipping/Parcel label", "values": { "Tracking number": "340012345678" } }'
+  -d '{ "template": "Shipping/Parcel label", "values": { "Shipment": "340012345678" } }'
 ```
 
 `/print/pdf` takes the same body and answers with a PDF. The `Idempotency-Key` makes sure that a repeated request does not print twice. Programs that already print through the API of Plakette can keep their format. Everything else, with examples for PowerShell and C#: [Print API](docs/print-api.md).

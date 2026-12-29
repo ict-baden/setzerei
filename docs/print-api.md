@@ -36,10 +36,10 @@ Use HTTPS as soon as the request leaves the computer. The key is readable otherw
 
 ```json
 {
-  "template": "Versand/Paketaufkleber",
-  "printer": "Versand 1",
+  "template": "Shipping/Parcel label",
+  "printer": "Shipping 1",
   "quantity": 2,
-  "values": { "Empfaenger": "Gartenhof Sommer GmbH", "Sendung": "340012345678" }
+  "values": { "Recipient": "Example Ltd", "Shipment": "340012345678" }
 }
 ```
 
@@ -52,7 +52,7 @@ Use HTTPS as soon as the request leaves the computer. The key is readable otherw
 | `quantity` | number of different labels (counters move on), 1 if missing |
 | `copies` | copies of each label, 1 if missing |
 | `values` | values by the name of the variable. Unknown names are an error, so that a typing mistake is noticed. |
-| `counterStarts` | start values of counters that ask for one: `{ "Platz": 17 }`. With an API key, a counter that remembers its last value begins a new series there, even with an earlier number; without a value it gives the next one. When a person prints, an earlier number counts as a reprint, and the counter returns to the next unused one. |
+| `counterStarts` | start values of counters that ask for one: `{ "Slot": 17 }`. With an API key, a counter that remembers its last value begins a new series there, even with an earlier number; without a value it gives the next one. When a person prints, an earlier number counts as a reprint, and the counter returns to the next unused one. |
 | `records` | [several records](#several-records) |
 | `jobName` | name shown in the queue |
 | `priority` | 0 to 9, higher ones are printed first |
@@ -66,9 +66,9 @@ Everything that can fail is checked before the job is accepted: permissions, app
 {
   "id": "01a2a1b267cc7e009f055be395a1a6c3",
   "state": "queued",
-  "name": "Paketaufkleber",
-  "printer": { "id": "01a2…", "name": "Versand 1" },
-  "template": { "id": "01a2…", "name": "Paketaufkleber.plakette" },
+  "name": "Parcel label",
+  "printer": { "id": "01a2…", "name": "Shipping 1" },
+  "template": { "id": "01a2…", "name": "Parcel label.plakette" },
   "revision": "1.0",
   "labels": 2,
   "copies": 1,
@@ -122,16 +122,16 @@ A job that is `queued` or `waiting` says in `item.wait` of `GET /print/jobs/{id}
 
 ```json
 {
-  "template": "Versand/Paketaufkleber",
-  "printer": "Versand 1",
+  "template": "Shipping/Parcel label",
+  "printer": "Shipping 1",
   "records": [
-    { "Empfaenger": "Gartenhof Sommer GmbH", "Sendung": "340012345678" },
-    { "Empfaenger": "Blumen Nordlicht", "Sendung": "340012345679" }
+    { "Recipient": "Example Ltd", "Shipment": "340012345678" },
+    { "Recipient": "Sample Flowers Ltd", "Shipment": "340012345679" }
   ]
 }
 ```
 
-All records become one job, and nothing is printed if one of them is wrong; the field is named like `records[1].Sendung`. `values` apply to all records, `quantity` and `copies` to each one.
+All records become one job, and nothing is printed if one of them is wrong; the field is named like `records[1].Shipment`. `values` apply to all records, `quantity` and `copies` to each one.
 
 ## Jobs and queues
 
@@ -141,7 +141,7 @@ All records become one job, and nothing is printed if one of them is wrong; the 
 | `GET /print/jobs/{id}` | job with values, history and possible actions |
 | `GET /print/jobs/{id}/preview?index=0` | picture (PNG) of a label |
 | `POST /print/jobs/{id}/control` | `{ "action": "hold"\|"release"\|"retry"\|"cancel"\|"confirmPrinted"\|"confirmNotPrinted", "comment": "…" }` |
-| `POST /print/jobs/{id}/move` | `{ "printer": "Versand 2" }`; the printer needs the same language and resolution |
+| `POST /print/jobs/{id}/move` | `{ "printer": "Shipping 2" }`; the printer needs the same language and resolution |
 | `POST /print/jobs/{id}/order` | `{ "move": "first"\|"up"\|"down"\|"last" }` |
 | `POST /print/jobs/{id}/reprint` | print again, see below |
 | `POST /print/jobs/bulk` | `{ "action": "hold"\|"release"\|"retry"\|"cancel", "ids": ["…"] }` |
@@ -155,7 +155,7 @@ What the state of a job does not allow is 409 (SET-3504). Changes are reported l
 ### Reprint
 
 ```json
-{ "reason": "label damaged", "labels": [2, 3], "printer": "Versand 2" }
+{ "reason": "label damaged", "labels": [2, 3], "printer": "Shipping 2" }
 ```
 
 A reprint sends the stored printer data, byte for byte: same numbers, same date. With `"regenerate": true` the label is made anew from the same revision and values; counters that remember their last value move on, even if the job had a start value for them. `labels` counts the different labels from 1, `copies` changes the copies. If the approval of the template was withdrawn, neither way prints. The key against double printing applies here too.
@@ -169,7 +169,7 @@ Both requests take the same body as `/print/jobs` and answer with a file instead
 | Request | Answer |
 |---|---|
 | `POST /api/v1/print/pdf` | one PDF, one page per label in the size of the label, at most 1000 labels |
-| `POST /api/v1/print/png` | one label: `image/png`. Several labels: `application/zip` with one image each, named `Paketaufkleber-0001.png`, `-0002.png` and so on; copies count as labels of their own. At most 500 labels. |
+| `POST /api/v1/print/png` | one label: `image/png`. Several labels: `application/zip` with one image each, named `Parcel label-0001.png`, `-0002.png` and so on; copies count as labels of their own. At most 500 labels. |
 
 The image is what the printer would print, in black and white, one pixel per dot. `dpi` in the body of `/print/png` chooses 203, 300 or 600; without it the resolution of the template counts. One image may have at most 60 million pixels, all images of a request together 1500 million pixels and 64 MB; larger requests are refused with 422, or with SET-3513 if only the finished file turns out too large.
 
@@ -178,11 +178,11 @@ The numbers of counters are the current ones, but a file does not use them up an
 ```bash
 curl --fail-with-body "https://labels.example.com/api/v1/print/pdf" -o labels.pdf \
   -H "Authorization: Bearer $SETZEREI_KEY" -H "Content-Type: application/json" \
-  -d '{ "template": "Versand/Paketaufkleber", "quantity": 2, "values": { "Sendung": "340012345678" } }'
+  -d '{ "template": "Shipping/Parcel label", "quantity": 2, "values": { "Shipment": "340012345678" } }'
 
 curl --fail-with-body "https://labels.example.com/api/v1/print/png" -o label.png \
   -H "Authorization: Bearer $SETZEREI_KEY" -H "Content-Type: application/json" \
-  -d '{ "template": "Versand/Paketaufkleber", "dpi": 300, "values": { "Sendung": "340012345678" } }'
+  -d '{ "template": "Shipping/Parcel label", "dpi": 300, "values": { "Shipment": "340012345678" } }'
 ```
 
 ### Preview
@@ -199,14 +199,14 @@ curl --fail-with-body "https://labels.example.com/api/v1/print/png" -o label.png
 
 ## Test label
 
-`POST /api/v1/print/test` with `{ "printer": "Versand 1" }` prints one label that needs no template: a frame, the name of the printer, its language, resolution, the size and the time. It goes through the normal queue and appears in the history with `source` `test`. `widthMm` and `heightMm` (10 to 300) default to the media entered at the printer, otherwise to 50 × 25 mm. It needs the right to print on the printer, and `print.submit` or `printers.manage`. `wait` and `Idempotency-Key` work as above.
+`POST /api/v1/print/test` with `{ "printer": "Shipping 1" }` prints one label that needs no template: a frame, the name of the printer, its language, resolution, the size and the time. It goes through the normal queue and appears in the history with `source` `test`. `widthMm` and `heightMm` (10 to 300) default to the media entered at the printer, otherwise to 50 × 25 mm. It needs the right to print on the printer, and `print.submit` or `printers.manage`. `wait` and `Idempotency-Key` work as above.
 
 ## Finished printer data
 
 `POST /api/v1/print/raw`, with `print.raw`:
 
-- as body with `Content-Type: application/octet-stream`, the details in the address: `?printer=Versand%201&labels=1&jobName=…`
-- or as JSON: `{ "printer": "Versand 1", "data": "<Base64>", "labels": 1 }`
+- as body with `Content-Type: application/octet-stream`, the details in the address: `?printer=Shipping%201&labels=1&jobName=…`
+- or as JSON: `{ "printer": "Shipping 1", "data": "<Base64>", "labels": 1 }`
 
 The data goes to the printer unchanged. Setzerei does not check it.
 
@@ -221,7 +221,7 @@ The data goes to the printer unchanged. Setzerei does not check it.
 | `POST /api/v1/zpl` | printer data of one job as text, nothing is printed |
 
 ```json
-{ "label": "Versand/Paketaufkleber", "printer": "Versand 1", "quantity": 2, "variables": { "Sendung": "340012345678" } }
+{ "label": "Shipping/Parcel label", "printer": "Shipping 1", "quantity": 2, "variables": { "Shipment": "340012345678" } }
 ```
 
 - Bodies: JSON (one job or a list), CSV (`text/csv`, first line with the names of the variables) and XML (`application/xml`). `label`, `printer`, `user`, `computer` may also stand in the address, which CSV needs.
@@ -236,7 +236,7 @@ The data goes to the printer unchanged. Setzerei does not check it.
 The answer has one result per job:
 
 ```json
-{ "ok": true, "results": [ { "ok": true, "message": "2 labels sent to Versand 1.", "labels": 2, "jobId": "01a2…", "state": "sent" } ] }
+{ "ok": true, "results": [ { "ok": true, "message": "2 labels sent to Shipping 1.", "labels": 2, "jobId": "01a2…", "state": "sent" } ] }
 ```
 
 Several jobs are independent of each other: if one is refused, the others print anyway, `ok` is `false` and the status is 422. Errors have the form `{ "ok": false, "error": "sentence", "code": "SET-…", "requestId": "…" }`. The language of the sentences follows `Accept-Language`.
@@ -253,17 +253,17 @@ curl --fail-with-body "https://labels.example.com/api/v1/print/jobs?wait=20" \
   -H "Idempotency-Key: delivery-4711-1" \
   -H "Content-Type: application/json" \
   -d '{
-        "template": "Versand/Paketaufkleber",
-        "printer": "Versand 1",
+        "template": "Shipping/Parcel label",
+        "printer": "Shipping 1",
         "quantity": 2,
-        "values": { "Empfaenger": "Gartenhof Sommer GmbH", "Sendung": "340012345678" }
+        "values": { "Recipient": "Example Ltd", "Shipment": "340012345678" }
       }'
 ```
 
 A CSV file, every line one label, all in one job:
 
 ```bash
-curl --fail-with-body "https://labels.example.com/api/v1/print?label=Versand/Paketaufkleber&printer=Versand%201&combine=1&wait=20" \
+curl --fail-with-body "https://labels.example.com/api/v1/print?label=Shipping/Parcel%20label&printer=Shipping%201&combine=1&wait=20" \
   -H "Authorization: Bearer $SETZEREI_KEY" \
   -H "Idempotency-Key: tour-2026-03-02" \
   -H "Content-Type: text/csv" \
@@ -274,10 +274,10 @@ curl --fail-with-body "https://labels.example.com/api/v1/print?label=Versand/Pak
 
 ```powershell
 $body = @{
-    template = 'Versand/Paketaufkleber'
-    printer  = 'Versand 1'
+    template = 'Shipping/Parcel label'
+    printer  = 'Shipping 1'
     quantity = 2
-    values   = @{ Empfaenger = 'Gartenhof Sommer GmbH'; Sendung = '340012345678' }
+    values   = @{ Recipient = 'Example Ltd'; Shipment = '340012345678' }
 } | ConvertTo-Json
 
 $request = @{
@@ -310,10 +310,10 @@ http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer
 
 var label = new
 {
-    template = "Versand/Paketaufkleber",
-    printer = "Versand 1",
+    template = "Shipping/Parcel label",
+    printer = "Shipping 1",
     quantity = 2,
-    values = new Dictionary<string, string> { ["Empfaenger"] = "Gartenhof Sommer GmbH", ["Sendung"] = "340012345678" },
+    values = new Dictionary<string, string> { ["Recipient"] = "Example Ltd", ["Shipment"] = "340012345678" },
 };
 
 for (var attempt = 1; ; attempt++)

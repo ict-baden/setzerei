@@ -1,32 +1,28 @@
-# Sicherheit / Security
+# Security
 
-## Schwachstelle melden / Reporting a vulnerability
+## Reporting a vulnerability
 
-Bitte **kein öffentliches Issue**. Melden Sie Sicherheitslücken vertraulich:
+Please **do not open a public issue**. Report vulnerabilities privately:
 
-- über GitHub: [Private vulnerability report](https://github.com/ict-baden/setzerei/security/advisories/new)
-- ohne GitHub-Konto: per E-Mail an [security@ict-baden.de](mailto:security@ict-baden.de) (Policy: <https://ict-baden.de/sicherheit/>)
+- on GitHub: [private vulnerability report](https://github.com/ict-baden/setzerei/security/advisories/new)
+- without a GitHub account: by email to [security@ict-baden.de](mailto:security@ict-baden.de) (policy: <https://ict-baden.de/en/security/>)
 
-Please **do not open a public issue**. Report vulnerabilities privately via the link above or, without a GitHub account, by email to [security@ict-baden.de](mailto:security@ict-baden.de) (policy: <https://ict-baden.de/en/security/>).
+It helps to know the affected version, the steps to reproduce and the possible impact.
 
-Hilfreich sind: betroffene Version, Schritte zum Nachstellen, mögliche Auswirkung.
+## What to expect
 
-## Was Sie erwarten können / What to expect
-
-| Schritt | Frist |
+| Step | Time |
 |---|---|
-| Eingangsbestätigung / Acknowledgement | 3 Werktage / business days |
-| Einschätzung / Assessment | 10 Werktage / business days |
-| Behebung / Fix | so schnell wie möglich, abhängig von der Schwere / as soon as possible, depending on severity |
+| Acknowledgement | 3 business days |
+| Assessment | 10 business days |
+| Fix | as soon as possible, depending on severity |
 
-Wir veröffentlichen behobene Schwachstellen als GitHub Security Advisory und nennen Sie auf Wunsch als Finder.
+We publish fixed vulnerabilities as a GitHub security advisory and credit you as the finder if you wish.
 
-## Unterstützte Versionen / Supported versions
+## Supported versions
 
-Sicherheitsupdates gibt es für die jeweils **neueste veröffentlichte Version**; Kunden mit Supportvertrag zusätzlich für die vorherige Hauptversion bis zwölf Monate nach Erscheinen der Nachfolgerin. Kunden mit Supportvertrag erhalten Sicherheitsinformationen vorab.
+Security fixes are provided for the **latest released version**. Customers with a support contract also receive them for the previous major version until twelve months after its successor appears, and get security information in advance.
 
-Security fixes are provided for the **latest released version**; customers with a support contract also receive them for the previous major version until twelve months after its successor appears.
+## Security design
 
-## Sicherheitsaufbau / Security design
-
-Wie die Setzerei Anmeldung, Rechte, Vorlagen und Geheimnisse schützt, steht in [ARCHITEKTUR.md](ARCHITEKTUR.md) (Abschnitt 5). / How Setzerei protects sign-in, permissions, templates and secrets is described in [ARCHITEKTUR.md](ARCHITEKTUR.md) (section 5, German).
+How Setzerei protects sign-in, permissions, templates and secrets is described in [ARCHITEKTUR.md](ARCHITEKTUR.md) (section 5, in German).
