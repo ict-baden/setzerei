@@ -38,6 +38,9 @@ running() { # running <einheit>: läuft, ohne zwischendurch gestorben zu sein, u
     [ "$(run systemctl show -P NRestarts "$1")" = 0 ] || fail "$1 wurde nach einem Abbruch neu gestartet."
     [ "$(run stat -c %u "/proc/$(run systemctl show -P MainPID "$1")")" != 0 ] || fail "$1 läuft als root."
 }
+owned() { # owned <ordner>: root hat darin nichts hinterlassen, was der Dienst nicht lesen könnte
+    [ -z "$(run find "$1/" -user 0)" ] || fail "Ein Befehl als root hinterlässt Dateien, die der Dienst nicht lesen kann: $(run find "$1/" -user 0 | head -n 3 | tr '\n' ' ')"
+}
 api() { # api <pfad> <json>: als Verwalter; ohne json eine Abfrage
     if [ $# -gt 1 ]; then set -- "$1" -d "$2"; fi
     local path=$1; shift
@@ -106,15 +109,49 @@ connected "$id"
 running setzerei-agent
 run /opt/ictbaden/setzerei-agent/setzerei-agent service uninstall
 
-step "Agent mit der Einheit aus dem Paket"
+step "Agent unter einem eigenen Konto"
+run useradd --system drucker
 read -r id code <<<"$(enroll PC-2)"
+if run /opt/ictbaden/setzerei-agent/setzerei-agent connect --data /srv/agent --server http://127.0.0.1:9320 --code "$code" --allow-http --service --user niemand-da 2>/dev/null; then
+    fail "Ein Konto, das es nicht gibt, wird angenommen."
+fi
+run /opt/ictbaden/setzerei-agent/setzerei-agent connect --data /srv/agent --server http://127.0.0.1:9320 --code "$code" --allow-http --service --user drucker # der Code gilt noch
+connected "$id"
+running setzerei-agent
+owned /srv/agent
+run /opt/ictbaden/setzerei-agent/setzerei-agent service uninstall
+
+step "Agent mit der Einheit aus dem Paket"
+read -r id code <<<"$(enroll PC-3)"
 run /opt/ictbaden/setzerei-agent/setzerei-agent connect --data /var/lib/ictbaden/setzerei-agent --server http://127.0.0.1:9320 --code "$code" --allow-http
 sh 'cp /opt/ictbaden/setzerei-agent/ictbaden-setzerei-agent.service /etc/systemd/system/ && systemctl daemon-reload && systemctl enable --now ictbaden-setzerei-agent'
 connected "$id"
 running ictbaden-setzerei-agent
 
+step "Befehle als root"
+run /opt/ictbaden/setzerei/setzerei backup
+run /opt/ictbaden/setzerei/setzerei certificate create >/dev/null
+owned $data
+run systemctl restart setzerei
+ready
+run systemctl stop setzerei
+sh "/opt/ictbaden/setzerei/setzerei restore \"\$(ls $data/backup/setzerei-*.zip | tail -n 1)\""
+owned $data
+run systemctl start setzerei
+ready
+running setzerei
+
 step "Entfernen"
 run /opt/ictbaden/setzerei/setzerei service uninstall
 if run systemctl is-active setzerei >/dev/null 2>&1; then fail "Der Dienst läuft nach dem Entfernen weiter."; fi
 run test -s $data/setzerei.db || fail "Die Daten fehlen nach dem Entfernen."
+
+step "Server unter einem eigenen Konto mit eigenem Ordner"
+sh 'mkdir /srv/fremd && touch /srv/fremd/bericht.txt'
+if run /opt/ictbaden/setzerei/setzerei service install --data /srv/fremd --user drucker >/dev/null 2>&1; then fail "Ein Ordner mit fremden Dateien wird übernommen."; fi
+[ "$(run stat -c %u /srv/fremd/bericht.txt)" = 0 ] || fail "Eine fremde Datei hat den Besitzer gewechselt."
+run /opt/ictbaden/setzerei/setzerei service install --data /srv/setzerei --user drucker
+ready
+running setzerei
+owned /srv/setzerei
 echo "== $image: Dienst bestanden"

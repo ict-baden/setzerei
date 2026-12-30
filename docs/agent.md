@@ -129,7 +129,9 @@ If `agent.json` cannot be read, nothing is cleared.
 
 ## Updates
 
-Replace the program file and restart the service. The connection stays. Agent and server may have different versions: they agree on a version of the protocol. If there is none in common, the computer shows *Agent too old* and takes no jobs. Update the server first, then the agents.
+Replace the program file and restart the service. The connection stays. **From 1.0.0,** set up the service once more, even if the agent runs: `setzerei-agent service uninstall`, then `setzerei-agent service install`, with the same `--data` and `--user` as the first time. If you copied `ictbaden-setzerei-agent.service` yourself, copy the new one over it, then run `sudo systemctl daemon-reload` and `sudo systemctl restart ictbaden-setzerei-agent`.
+
+Agent and server may have different versions: they agree on a version of the protocol. If there is none in common, the computer shows *Agent too old* and takes no jobs. Update the server first, then the agents.
 
 ## Moving and replacing
 

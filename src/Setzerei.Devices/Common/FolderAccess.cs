@@ -44,6 +44,9 @@ internal static class FolderGuard
     /// <summary>Dienste, deren Konto dem Ordner vertraut ist.</summary>
     private static readonly string[] Services = ["Setzerei", "SetzereiAgent"];
 
+    /// <summary>An einer der <see cref="OwnFiles"/> ist der Ordner als Datenordner zu erkennen.</summary>
+    public static bool HasOwnEntries(string path) => OwnEntries(path).Any();
+
     /// <summary>Prüft einen vorhandenen Ordner und engt seine Rechte ein.</summary>
     public static FolderAccess Secure(string path) => OperatingSystem.IsWindows() ? SecureWindows(path) : SecureUnix(path);
 

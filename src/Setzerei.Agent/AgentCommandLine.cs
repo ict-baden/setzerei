@@ -72,7 +72,14 @@ internal static class AgentCommandLine
                 Console.WriteLine($"Setzerei Agent {AgentInfo.Version}, Protokoll {AgentProtocol.Version}");
                 return 0;
             }
-            return await RunAsync(arguments);
+            try
+            {
+                return await RunAsync(arguments);
+            }
+            finally
+            {
+                if (arguments.Words is [not "service", ..]) UnixOwner.GiveBack(FolderOf(arguments));
+            }
         }
         catch (Exception ex) when (ServiceEvents.Report(AgentInfo.ServiceName, ex, ex is ConfigurationException or LinkException))
         {
@@ -147,6 +154,7 @@ internal static class AgentCommandLine
             // Vorher sagen: Der Code gilt nur einmal und wäre sonst verbraucht.
             throw new ConfigurationException($"Zum Einrichten des Dienstes fehlen Rechte. Bitte den Befehl {(OperatingSystem.IsWindows() ? "in einer Eingabeaufforderung mit „Als Administrator ausführen“" : "mit sudo")} wiederholen; der Code ist noch gültig.");
         }
+        if (service) ServiceSetup.CheckUser(user);
         var files = Open(folder, create: true);
         var policy = files.Policy();
         files.Save(policy with { Networks = [.. policy.Networks.Union(networks, StringComparer.OrdinalIgnoreCase)] }); // scheitert das Schreiben, dann vor dem Verbrauch des Codes

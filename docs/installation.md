@@ -225,14 +225,16 @@ The note applies to the version of the server that broke down. After an update t
 
 Make a [backup](backup.md), stop the server, replace the program and start it again. The database is adapted at the start; a server that is older than its database refuses to start. With several servers, stop all of them first.
 
-**From 1.0.0, if the service did not start:** version 1.0.0 set up a service that ends at once on Windows, Debian 13 and Fedora. Replace the program, then set up the service again. The data stays.
+**From 1.0.0: set up the service once more.** The corrections of 1.0.1 are in the program and in the definition of the service, which stays as it was when only the program is replaced. This applies to the server and to every [agent](agent.md#updates), also if they seem to run. The data stays. Repeat `--data` and `--user` if you used them the first time.
 
 ```bash
 setzerei service uninstall
 setzerei service install
 ```
 
-If you copied `ictbaden-setzerei.service` yourself on Linux, copy the one from the new package over it and run `sudo systemctl daemon-reload`. The same applies to the agent.
+If you copied `ictbaden-setzerei.service` yourself on Linux, copy the one from the new package over it instead, then run `sudo systemctl daemon-reload` and `sudo systemctl restart ictbaden-setzerei`.
+
+If the service does not start after a command such as `sudo setzerei restore` with 1.0.0, files in the data folder belong to root. Any command of 1.0.1 with `sudo`, for example `sudo setzerei backup`, puts that right.
 
 ## Forgotten password
 

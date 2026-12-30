@@ -6,16 +6,18 @@ All notable changes to Setzerei are documented here. Format: [Keep a Changelog](
 
 ## [1.0.1] - 2026-12-30
 
-The service now starts. Everybody who runs Setzerei 1.0.0 as a service, or tried to, should update. The container is not affected.
+The service now starts on Windows, Debian and Fedora. Everybody who runs Setzerei 1.0.0 as a service, or tried to, should update. The container is not affected.
 
 ### Fixed
 
 - **Windows:** the service of the server ended right after `service install`, without a message, because its account was not allowed into the folders `logs` and `tmp`. The agent ran, but wrote no log.
 - **Debian 13, Fedora:** the service of the server crashed at the start, because the system did not let it load a library of its own.
-- **Ubuntu 24.04:** with HTTPS configured, the service of the server crashed at the start, because its account had no home directory.
+- **Ubuntu 24.04:** with HTTPS configured, the service of the server crashed at the start, because its account had no home directory. For the same reason an agent could not reach a server over HTTPS on some systems.
+- **Linux:** after `sudo setzerei restore` or `certificate create` the service could not read the new files and did not start, and after `sudo setzerei backup` it could not write backups of its own. The commands now leave everything in the data folder to the account of the service.
+- **Linux:** `--user` now creates the data folder for the named account. An account that does not exist is refused before the code of an agent is used up.
 - A message about an unreadable PostgreSQL connection string no longer repeats parts of it.
 
-If the service did not start with 1.0.0, replace the program and set up the service again, see [Updates](docs/installation.md#updates). The data stays.
+**After the update from 1.0.0, set up the service of the server and of every agent once more**, also if they run, see [Updates](docs/installation.md#updates). The data stays.
 
 ### Added
 
