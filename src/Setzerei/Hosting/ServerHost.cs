@@ -152,6 +152,7 @@ internal static class ServerHost
         {
             logging.Services.AddSingleton<ILoggerProvider>(sp => new FileLogProvider(sp.GetRequiredService<DataFolder>().Logs, options.Log.RetainDays, options.Log.MaxFileMegabytes * 1024L * 1024L, sp.GetRequiredService<TimeProvider>()));
         }
+        ServiceEvents.Limit(logging, ServiceName);
         // Als Dienst meldet AddWindowsService das Ereignisprotokoll schon selbst an.
         if (OperatingSystem.IsWindows() && options.Log.EventLog && !WindowsServiceHelpers.IsWindowsService()) logging.AddEventLog(new EventLogSettings { SourceName = ServiceName });
     }

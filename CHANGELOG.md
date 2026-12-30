@@ -4,6 +4,24 @@ All notable changes to Setzerei are documented here. Format: [Keep a Changelog](
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-30
+
+The service now starts. Everybody who runs Setzerei 1.0.0 as a service, or tried to, should update. The container is not affected.
+
+### Fixed
+
+- **Windows:** the service of the server ended right after `service install`, without a message, because its account was not allowed into the folders `logs` and `tmp`. The agent ran, but wrote no log.
+- **Debian 13, Fedora:** the service of the server crashed at the start, because the system did not let it load a library of its own.
+- **Ubuntu 24.04:** with HTTPS configured, the service of the server crashed at the start, because its account had no home directory.
+- A message about an unreadable PostgreSQL connection string no longer repeats parts of it.
+
+If the service did not start with 1.0.0, replace the program and set up the service again, see [Updates](docs/installation.md#updates). The data stays.
+
+### Added
+
+- On Windows, server and agent write warnings, errors and the reason of a failed start to the event log (*Windows Logs › Application*). The setup code never appears there.
+- Every release is now installed and started as a service on Windows, Debian, Ubuntu and Fedora before it is published.
+
 ## [1.0.0] - 2026-12-29
 
 Setzerei 1.0. The functions are those of 0.9.0, and an update from 0.9.0 needs no changes to configuration, data or programs that use the API.
@@ -55,6 +73,7 @@ The first public version of Setzerei, the label print server for [Plakette](http
 
 What is missing or different than you might expect is listed in [Limitations](docs/limitations.md).
 
-[Unreleased]: https://github.com/ict-baden/setzerei/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/ict-baden/setzerei/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/ict-baden/setzerei/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/ict-baden/setzerei/compare/v0.9.0...v1.0.0
 [0.9.0]: https://github.com/ict-baden/setzerei/releases/tag/v0.9.0

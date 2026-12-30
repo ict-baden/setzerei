@@ -74,6 +74,10 @@ internal static class AgentCommandLine
             }
             return await RunAsync(arguments);
         }
+        catch (Exception ex) when (ServiceEvents.Report(AgentInfo.ServiceName, ex, ex is ConfigurationException or LinkException))
+        {
+            throw; // kommt nie vor: Report vermerkt nur und lässt die Behandlung unten entscheiden
+        }
         catch (UsageException ex)
         {
             Console.Error.WriteLine($"{ex.Message} Aufruf und Optionen: setzerei-agent --help");
@@ -187,6 +191,7 @@ internal static class AgentCommandLine
         });
         builder.Services.AddSingleton<ILoggerProvider>(_ => new FileLogProvider(files.Folder.Logs, retainDays: 30, maxBytes: 20L * 1024 * 1024, TimeProvider.System, "agent-"));
         builder.Services.AddWindowsService(s => s.ServiceName = AgentInfo.ServiceName);
+        ServiceEvents.Limit(builder.Logging, AgentInfo.ServiceName);
         builder.Services.AddSystemd();
         builder.Services.Configure<HostOptions>(host => host.ShutdownTimeout = TimeSpan.FromSeconds(25));
         builder.Services.AddHostedService(sp => new AgentWorker(files, new AgentTimes(), TimeProvider.System, sp.GetRequiredService<ILogger<AgentWorker>>()));

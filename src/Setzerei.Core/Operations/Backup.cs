@@ -72,7 +72,7 @@ internal sealed class BackupService(Db db, DataFolder folder, MasterKey key, IAu
         if (db.Dialect is not SqliteDialect sqlite) throw new ConfigurationException("Diese Sicherung gibt es nur für SQLite. PostgreSQL bitte mit pg_dump sichern (docs/backup.md).");
         target = Path.GetFullPath(target);
         if (File.Exists(target)) throw new ConfigurationException($"Die Datei gibt es schon: {target}");
-        DataFolder.CreatePrivateFolder(Path.GetDirectoryName(target)!);
+        folder.CreateFolder(Path.GetDirectoryName(target)!);
         var copy = Path.Combine(folder.Temp, $"{Ids.New()}.db");
         var partial = target + ".teil";
         try
@@ -154,7 +154,7 @@ internal sealed class BackupService(Db db, DataFolder folder, MasterKey key, IAu
             var notes = new List<string>();
             var current = folder.Path(DatabaseOptions.SqliteFileName);
             var kept = Path.Combine(folder.Backups, $"{RestorePrefix}{stamp}.db");
-            DataFolder.CreatePrivateFolder(folder.Backups);
+            folder.CreateFolder(folder.Backups);
             // Zuerst das Schreibprotokoll und jede Datei für sich: Bliebe ein fremdes „-wal“ liegen, spielte SQLite es in die neue Datenbank ein.
             foreach (var suffix in SqliteDialect.SideFiles.Append(""))
             {

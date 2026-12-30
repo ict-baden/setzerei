@@ -3,6 +3,7 @@ name: Build
 
 # Pushs auf main und Pull Requests: Servertests und Browsertests unter Linux. Reine Doku startet nichts.
 # Tags v* und „Run workflow“: dazu gleichzeitig die Tests unter Windows, die Pakete und der Container für beide Architekturen.
+# Server und Agent werden dabei unter Windows, Debian, Ubuntu und Fedora wirklich als Dienst eingerichtet.
 # Erst wenn bei einem Tag alles grün ist, legt der letzte Job das Abbild unter seiner Version ab und veröffentlicht den Release.
 # Kein Schritt spricht einen Drucker an, die Tests benutzen Simulatoren auf 127.0.0.1.
 on:
@@ -153,6 +154,10 @@ jobs:
         env:
           SETZEREI_TEST_AGENT: publish/agent-win-x64/setzerei-agent.exe
         run: dotnet test tests/Setzerei.Tests -c Release --no-build --filter "FullyQualifiedName~AgentProgramTests"
+      # Richtet echte Dienste ein; der Rechner wird danach weggeworfen
+      - name: Dienst prüfen
+        shell: pwsh
+        run: packaging/service-test.ps1 -Server publish/win-x64 -Agent publish/agent-win-x64
       - name: Packen
         run: |
           (cd publish/win-x64 && 7z a -tzip ../setzerei-win-x64.zip .)
@@ -216,6 +221,37 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  # Server und Agent als Dienst in den Distributionen, die docs/installation.md nennt, auf beiden Wegen von dort
+  service:
+    name: Dienst (${{ matrix.image }}, ${{ matrix.arch }})
+    needs: linux
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x64, runner: ubuntu-24.04, image: 'docker.io/library/debian:13' }
+          - { arch: x64, runner: ubuntu-24.04, image: 'docker.io/library/ubuntu:24.04' }
+          - { arch: x64, runner: ubuntu-24.04, image: 'registry.fedoraproject.org/fedora:45' }
+          - { arch: arm64, runner: ubuntu-24.04-arm, image: 'docker.io/library/debian:13' }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: setzerei-linux
+          path: publish
+      - name: Dienst prüfen
+        env:
+          PODMAN: sudo podman
+          ARCH: ${{ matrix.arch }}
+          IMAGE: ${{ matrix.image }}
+        run: |
+          command -v podman >/dev/null || { sudo apt-get update -q && sudo apt-get install -y -q podman; }
+          packaging/service-test.sh "$IMAGE" "publish/setzerei-linux-$ARCH.tar.gz" "publish/setzerei-agent-linux-$ARCH.tar.gz"
+
   # Jede Architektur wird auf einem eigenen Rechner gebaut und dort auch gestartet
   container:
     name: Container (${{ matrix.arch }})
@@ -263,7 +299,7 @@ jobs:
   release:
     name: Release
     if: github.ref_type == 'tag'
-    needs: [test, browser, windows, linux, container]
+    needs: [test, browser, windows, linux, service, container]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:

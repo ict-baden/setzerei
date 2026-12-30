@@ -15,6 +15,10 @@ StateDirectory=ictbaden/setzerei
 StateDirectoryMode=0700
 Environment=DOTNET_BUNDLE_EXTRACT_BASE_DIR=%C/setzerei
 CacheDirectory=setzerei
+# Mit DynamicUser ist dieser Ordner sonst „noexec“: Eine dorthin entpackte Bibliothek ließe sich nicht laden, und das Programm bräche ab.
+ExecPaths=%C/setzerei
+# .NET verlangt für TLS ein Heimatverzeichnis. Ein dynamisches Konto hat keines; ohne diese Zeile bricht auf manchen Systemen jede Verbindung ab.
+Environment=HOME=%C/setzerei
 Restart=on-failure
 RestartSec=5
 UMask=0077

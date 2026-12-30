@@ -22,7 +22,7 @@ The server passes the permissions `client.…` on to Plakette, which decides wha
 - **PostgreSQL** is tested with version 18.
 - **Linux** needs glibc 2.38 or newer (Ubuntu 24.04, Debian 13). Alpine Linux (musl) does not work.
 - **Order of names:** SQLite sorts names by code point, so “Ä” comes after “Z”. PostgreSQL uses the collation of the database.
-- **`service install` and `service uninstall`** are tested only as far as the generated definitions go. They have not been run on real systems so far.
+- **The service** of server and agent is set up and started for every release on Windows Server, Debian 13, Ubuntu 24.04 and Fedora 45, and was tried on Windows 11. Other systems have not been tried.
 - **Packages** for Windows are not code-signed, so Windows may ask before the first start. There is no MSI and no .deb package.
 - **Windows printer drivers** are not used for drawing. Queues of Windows, at a computer with the [agent](agent.md), get finished printer data. A server on Windows does not offer its own queues; set up the agent on the same machine for them.
 - **Updates:** permissions that are new in a version are given automatically to the administrator role only. Other roles, including the built-in ones, have to be extended by hand.

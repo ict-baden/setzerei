@@ -71,6 +71,8 @@ On Windows the service runs under its own account `NT SERVICE\Setzerei`, on Linu
 
 If you prefer to install the files yourself on Linux, use the unit from the package. It is the same definition for the fixed folder `/opt/ictbaden/setzerei`. Use either this unit or `service install`, not both.
 
+If the service does not start, the reason is in the event viewer on Windows (*Windows Logs › Application*, source `Setzerei`), on Linux in `journalctl -u setzerei` or `journalctl -u ictbaden-setzerei`.
+
 ```bash
 sudo mkdir -p /opt/ictbaden
 sudo tar -xzf setzerei-linux-x64.tar.gz -C /opt/ictbaden
@@ -98,7 +100,7 @@ docker run -d --name setzerei -p 127.0.0.1:9320:9320 -v setzerei:/var/lib/ictbad
 docker logs setzerei        # shows the setup code
 ```
 
-`1.0.0` is one version, `1.0` the newest correction of it, `latest` the newest version. To build it yourself, from the root of the repository with the submodule checked out: `docker build -f packaging/Dockerfile -t setzerei .`
+`1.0.1` is one version, `1.0` the newest correction of it, `latest` the newest version. To build it yourself, from the root of the repository with the submodule checked out: `docker build -f packaging/Dockerfile -t setzerei .`
 
 [`packaging/compose.yaml`](../packaging/compose.yaml) is an example with PostgreSQL. It needs only this one file:
 
@@ -159,7 +161,7 @@ Values come from `setzerei.json` in the data folder, then from environment varia
 | `log.file` | `SETZEREI_LOG_FILE` | `true` | Write log files |
 | `log.retainDays` | `SETZEREI_LOG_RETAIN_DAYS` | 30 | Days to keep log files |
 | `log.maxFileMegabytes` | `SETZEREI_LOG_MAX_FILE_MEGABYTES` | 20 | Size at which a new file begins |
-| `log.eventLog` | `SETZEREI_LOG_EVENT_LOG` | `false` | Also use the Windows event log |
+| `log.eventLog` | `SETZEREI_LOG_EVENT_LOG` | `false` | Also write warnings and errors to the Windows event log (*Windows Logs › Application*, source `Setzerei`). The Windows service always does |
 | `setup.code` | `SETZEREI_SETUP_CODE` | random | Fixed setup code, at least 12 letters or digits |
 | `setup.adminUser` | `SETZEREI_SETUP_ADMIN_USER` | – | Set up without the assistant |
 | `setup.adminPassword` | `SETZEREI_SETUP_ADMIN_PASSWORD` | – | Its first password; has to be changed at the first sign-in |
@@ -222,6 +224,15 @@ The note applies to the version of the server that broke down. After an update t
 ## Updates
 
 Make a [backup](backup.md), stop the server, replace the program and start it again. The database is adapted at the start; a server that is older than its database refuses to start. With several servers, stop all of them first.
+
+**From 1.0.0, if the service did not start:** version 1.0.0 set up a service that ends at once on Windows, Debian 13 and Fedora. Replace the program, then set up the service again. The data stays.
+
+```bash
+setzerei service uninstall
+setzerei service install
+```
+
+If you copied `ictbaden-setzerei.service` yourself on Linux, copy the one from the new package over it and run `sudo systemctl daemon-reload`. The same applies to the agent.
 
 ## Forgotten password
 

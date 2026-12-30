@@ -80,6 +80,10 @@ internal static class CommandLine
             }
             return await RunAsync(arguments);
         }
+        catch (Exception ex) when (ServiceEvents.Report(ServerHost.ServiceName, ex, ex is ConfigurationException or ApiException))
+        {
+            throw; // kommt nie vor: Report vermerkt nur und lässt die Behandlung unten entscheiden
+        }
         catch (UsageException ex)
         {
             Console.Error.WriteLine($"{ex.Message} Aufruf und Optionen: setzerei --help");

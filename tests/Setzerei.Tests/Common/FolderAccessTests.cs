@@ -11,6 +11,44 @@ namespace Setzerei.Tests.Common;
 public sealed class FolderAccessTests
 {
     [Fact]
+    public void A_folder_inside_the_private_folder_has_its_rights()
+    {
+        if (!OperatingSystem.IsWindows()) return; // sonst zählen Besitzer und Modus, nicht die Vererbung
+        using var folder = new TempFolder();
+        var data = Path.Combine(folder.Path, "daten");
+        _ = new DataFolder(data);
+        // Das Dienstkonto bekommt seinen Zugriff erst später und nur am Datenordner. In „logs“ kommt es nur, wenn der Ordner von dort erbt.
+        Assert.True(new DirectoryInfo(data).GetAccessControl().AreAccessRulesProtected);
+        Assert.False(new DirectoryInfo(Path.Combine(data, "logs")).GetAccessControl().AreAccessRulesProtected);
+        Assert.True(FolderGuard.IsPrivate(Path.Combine(data, "logs")));
+        // Eine Sicherung anderswo enthält jedes Geheimnis; dort zählt nicht, wer den Ordner darüber lesen darf.
+        var outside = Path.Combine(folder.Path, "sicherung");
+        new DataFolder(data).CreateFolder(outside);
+        Assert.True(new DirectoryInfo(outside).GetAccessControl().AreAccessRulesProtected);
+    }
+
+    /// <summary>So hat Setzerei 1.0.0 die Unterordner angelegt; „service install“ muss sie auch danach noch öffnen.</summary>
+    [Fact]
+    public void The_service_account_gets_into_folders_with_rights_of_their_own()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var folder = new TempFolder();
+        var data = Path.Combine(folder.Path, "daten");
+        DataFolder.CreatePrivateFolder(data);
+        var logs = Path.Combine(data, "logs");
+        DataFolder.CreatePrivateFolder(logs);
+        Assert.True(new DirectoryInfo(logs).GetAccessControl().AreAccessRulesProtected);
+        var account = new SecurityIdentifier(WellKnownSidType.NetworkServiceSid, null);
+        FolderGuard.GrantProtected(data, account);
+        var rights = new List<FileSystemRights>();
+        foreach (FileSystemAccessRule rule in new DirectoryInfo(logs).GetAccessControl().GetAccessRules(true, true, typeof(SecurityIdentifier)))
+        {
+            if (account.Equals(rule.IdentityReference)) rights.Add(rule.FileSystemRights);
+        }
+        Assert.Equal([FileSystemRights.FullControl], rights);
+    }
+
+    [Fact]
     public async Task A_folder_open_to_everyone_is_closed_before_anything_is_written()
     {
         using var folder = new TempFolder();

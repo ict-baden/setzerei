@@ -965,7 +965,7 @@ internal sealed partial class ConnectionService(
 
         public string Folder(DataFolder data)
         {
-            if (_folder is null) DataFolder.CreatePrivateFolder(_folder = Path.Combine(data.Temp, $"daten-{Guid.NewGuid():N}"));
+            if (_folder is null) data.CreateFolder(_folder = Path.Combine(data.Temp, $"daten-{Guid.NewGuid():N}"));
             return _folder;
         }
 

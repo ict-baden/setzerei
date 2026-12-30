@@ -13,7 +13,7 @@ body:
     attributes:
       label: Version
       description: From the About page or `--version`.
-      placeholder: 1.0.0
+      placeholder: 1.0.1
     validations:
       required: true
   - type: dropdown

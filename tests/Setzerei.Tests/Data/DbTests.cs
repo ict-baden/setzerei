@@ -11,6 +11,17 @@ namespace Setzerei.Tests.Data;
 /// <summary>Datenbankzugang, Migrationen, Inhaltsspeicher, Alleinrechte.</summary>
 public sealed class DbTests
 {
+    [Theory]
+    [InlineData("Host=db;Password=Win;Geheim42;Database=x")]
+    [InlineData("Host=db;Password=Win;Geheim42=1;Database=x")]
+    [InlineData("Host=db;Password=\"Geheim42")]
+    public void An_unreadable_connection_string_is_not_repeated(string text)
+    {
+        // Die Meldung steht beim Windows-Dienst in der Ereignisanzeige, und die liest jeder Benutzer des Rechners.
+        var message = Assert.Throws<ConfigurationException>(() => new PostgresDialect(text)).Message;
+        Assert.DoesNotContain("geheim", message, StringComparison.OrdinalIgnoreCase);
+    }
+
     [DbTheory]
     public async Task A_failed_write_changes_nothing_and_reports_nothing(DatabaseKind kind)
     {

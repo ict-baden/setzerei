@@ -17,8 +17,8 @@ public sealed class DataFolder
         Root = System.IO.Path.GetFullPath(path);
         if (Directory.Exists(Root)) Access = FolderGuard.Secure(Root);
         else CreatePrivateFolder(Root);
-        CreatePrivateFolder(Logs);
-        CreatePrivateFolder(Temp);
+        CreateFolder(Logs);
+        CreateFolder(Temp);
     }
 
     /// <summary>Wurzel.</summary>
@@ -43,6 +43,18 @@ public sealed class DataFolder
     public static string DefaultPath() => OperatingSystem.IsWindows()
         ? System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "ICT-Baden", "Setzerei")
         : "/var/lib/ictbaden/setzerei";
+
+    /// <summary>
+    /// Legt einen Ordner mit engen Rechten an. Im Datenordner gelten unter Windows dessen Rechte: Legt ein Administrator „logs“ oder „backup“ an (service install, setzerei backup),
+    /// käme das Dienstkonto sonst nicht hinein, und der Dienst bräche beim Start ab, ohne es vermerken zu können. Außerhalb legt der Ordner seine Rechte selbst fest.
+    /// </summary>
+    public void CreateFolder(string path)
+    {
+        var relative = System.IO.Path.GetRelativePath(Root, System.IO.Path.GetFullPath(path));
+        var inside = !System.IO.Path.IsPathRooted(relative) && relative.Split(System.IO.Path.DirectorySeparatorChar)[0] != "..";
+        if (OperatingSystem.IsWindows() && inside && FolderGuard.IsPrivate(Root)) Directory.CreateDirectory(path);
+        else CreatePrivateFolder(path);
+    }
 
     /// <summary>Legt einen Ordner an, den nur das eigene Konto, Administratoren und das System lesen dürfen. Vorhandene bleiben unverändert.</summary>
     public static void CreatePrivateFolder(string path)
